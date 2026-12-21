@@ -72,7 +72,7 @@ void fileconf_read(void)
 		num_active_clients = 0;
 		lineno = 0;
 
-		while (fgets(line, MAX_LINE, fp) != NULL)
+		for (;;)
 		{
 			size_t linelen;
 			char *ptr;
@@ -80,30 +80,49 @@ void fileconf_read(void)
 			size_t result;
 			size_t toklen;
 
+			memset(line, 0, sizeof(line));
+			if (fgets(line, MAX_LINE, fp) == NULL)
+				break;
+
 			lineno++;
 
 			linelen = strlen(line);
-			if (line[linelen - 1] != '\n')
+			if (linelen == 0 || line[linelen - 1] != '\n')
 			{
 				int c;
+				int has_nl = (memchr(line, '\n', MAX_LINE) != NULL);
 
-				//
-				// Either the line doesn't fit in
-				// the buffer, or we got an EOF
-				// before the EOL.  Assume it's the
-				// former.
-				//
-				rpcapd_log(LOGPRIO_ERROR,
-				    "%s, line %u is longer than %u characters",
-				    loadfile, lineno, MAX_LINE);
-
-				//
-				// Eat characters until we get an NL.
-				//
-				while ((c = getc(fp)) != '\n')
+				if (linelen == 0 || has_nl)
 				{
-					if (c == EOF)
-						goto done;
+					rpcapd_log(LOGPRIO_ERROR,
+					    "%s, line %u contains a NUL character",
+					    loadfile, lineno);
+				}
+				else
+				{
+					//
+					// Either the line doesn't fit in
+					// the buffer, or we got an EOF
+					// before the EOL.  Assume it's the
+					// former.
+					//
+					rpcapd_log(LOGPRIO_ERROR,
+					    "%s, line %u is longer than %u characters",
+					    loadfile, lineno, MAX_LINE);
+				}
+
+				//
+				// Eat characters until we get an NL,
+				// unless fgets() already consumed it
+				// or reached EOF.
+				//
+				if (!has_nl && !feof(fp))
+				{
+					while ((c = getc(fp)) != '\n')
+					{
+						if (c == EOF)
+							goto done;
+					}
 				}
 
 				//

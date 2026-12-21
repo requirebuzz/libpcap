@@ -1,6 +1,7 @@
 /Makefile
 *~
 /*.o
+/fileconftest
 /rpcapd
 /rpcapd-config.manfile
 /rpcapd.manadmin

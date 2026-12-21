@@ -101,6 +101,19 @@ if(WIN32 OR ((CMAKE_USE_PTHREADS_INIT OR PTHREADS_FOUND) AND HAVE_CRYPT))
       ${RPCAPD_LINK_LIBRARIES} ${PCAP_LINK_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
   endif(WIN32)
 
+  add_executable(fileconftest EXCLUDE_FROM_ALL fileconftest.c fileconf.c)
+  if(NOT C_ADDITIONAL_FLAGS STREQUAL "")
+    set_target_properties(fileconftest PROPERTIES COMPILE_FLAGS ${C_ADDITIONAL_FLAGS})
+  endif()
+  if(NOT "${SANITIZER_FLAGS}" STREQUAL "")
+    set_target_properties(fileconftest PROPERTIES LINK_FLAGS "${SANITIZER_FLAGS}")
+  endif()
+  if(WIN32)
+    target_link_libraries(fileconftest ${LIBRARY_NAME} ${PCAP_LINK_LIBRARIES})
+  else(WIN32)
+    target_link_libraries(fileconftest ${LIBRARY_NAME}_static ${PCAP_LINK_LIBRARIES})
+  endif(WIN32)
+
   ######################################
   # Install rpcap daemon and man pages
   ######################################

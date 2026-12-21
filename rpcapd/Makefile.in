@@ -89,7 +89,7 @@ HDR = $(PUBHDR) log.h
 TAGFILES = \
 	$(SRC) $(HDR)
 
-CLEANFILES = $(OBJ) rpcapd
+CLEANFILES = $(OBJ) rpcapd fileconftest fileconftest.o
 
 MANADMIN = \
 	rpcapd.manadmin.in
@@ -100,6 +100,10 @@ MANFILE = \
 rpcapd: $(OBJ) ../libpcap.a
 	$(CC) $(CCOPT) $(CFLAGS) $(LDFLAGS) @V_PROG_LDFLAGS_FAT@ \
 	    -o $@ $(OBJ) ../libpcap.a $(LIBS) $(RPCAPD_LIBS) $(PTHREAD_LIBS)
+
+fileconftest: fileconftest.o fileconf.o ../libpcap.a
+	$(CC) $(CCOPT) $(CFLAGS) $(LDFLAGS) @V_PROG_LDFLAGS_FAT@ \
+	    -o $@ fileconftest.o fileconf.o ../libpcap.a $(LIBS) $(PTHREAD_LIBS)
 clean:
 	rm -f $(CLEANFILES)
 
